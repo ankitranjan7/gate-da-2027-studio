@@ -858,13 +858,13 @@ export const App: React.FC = () => {
           <nav className="flex items-center gap-0.5 text-xs p-0.5 rounded-xl border s-surface">
             {(
               [
-                ['studio', BookOpen, 'Subjects', 'Study', false],
-                ['glossary', Library, 'Glossary', 'Glossary', true],
-                ['plan', Compass, '8-Week Plan', 'Plan', false],
-                ['arsenal', Zap, 'Direct Arsenal', 'Arsenal', true],
-                ['vault', Bookmark, 'Vault', 'Vault', true],
+                ['studio', BookOpen, 'Subjects', false],
+                ['glossary', Library, 'Glossary', true],
+                ['plan', Compass, '8-Week Plan', false],
+                ['arsenal', Zap, 'Direct Arsenal', true],
+                ['vault', Bookmark, 'Vault', true],
               ] as const
-            ).map(([viewKey, Icon, label, mobileLabel, hideSm]) => {
+            ).map(([viewKey, Icon, label, hideSm]) => {
               const active = mainView === viewKey
               return (
                 <button
@@ -887,14 +887,9 @@ export const App: React.FC = () => {
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
-                  {hideSm ? (
-                    <span className="hidden md:inline">{label}</span>
-                  ) : (
-                    <>
-                      <span className="sm:hidden">{mobileLabel}</span>
-                      <span className="hidden sm:inline">{label}</span>
-                    </>
-                  )}
+                  <span className={hideSm ? 'hidden md:inline' : 'hidden sm:inline'}>
+                    {label}
+                  </span>
                 </button>
               )
             })}
