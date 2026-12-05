@@ -184,10 +184,25 @@ export interface PracticeQuestion {
 }
 
 export interface GlossaryTerm {
+  id?: string
   term: string
   symbol?: string
+  category?:
+    | 'Foundations'
+    | 'Calculus'
+    | 'Probability & Stats'
+    | 'Linear Algebra'
+    | 'Python & DSA'
+    | 'AI & Logic'
+    | 'DBMS & DW'
+    | 'Machine Learning'
+    | 'General Aptitude'
   plainEnglish: string
+  whyItExists?: string
+  howItWorks?: string[]
   tinyExample: string
+  howItConnects?: string
+  prerequisiteTerms?: string[]
 }
 
 export interface ChapterData {

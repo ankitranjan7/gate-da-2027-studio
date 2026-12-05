@@ -12,6 +12,7 @@ import { TopicCard } from './deck/TopicCard'
 import { PlaybookDeckCard } from './deck/PlaybookDeckCard'
 import { ArsenalDeckCard } from './deck/ArsenalDeckCard'
 import { PracticeDeckCard } from './deck/PracticeDeckCard'
+import type { GlossaryIndex } from '../utils/glossaryIndex'
 import { MathText } from './MathText'
 import {
   ArrowLeft,
@@ -32,9 +33,11 @@ export interface ChapterDeckProps {
   track: SubjectTrackMeta
   trackChapterNumber: number
   chapterCache: Record<string, ChapterData>
+  glossaryIndex: GlossaryIndex
   progress: UserProgressState
   syncRevision?: number
   onBackToSubjects: () => void
+  onOpenFullGlossary: () => void
   onSelectChapter: (chapterId: string) => void
   onCardCursorChange: (chapterId: string, cardIndex: number) => void
   onToggleConcept: (conceptId: string) => void
@@ -61,9 +64,11 @@ export const ChapterDeck: React.FC<ChapterDeckProps> = ({
   track,
   trackChapterNumber,
   chapterCache,
+  glossaryIndex,
   progress,
   syncRevision = 0,
   onBackToSubjects,
+  onOpenFullGlossary,
   onSelectChapter,
   onCardCursorChange,
   onToggleConcept,
@@ -357,7 +362,7 @@ export const ChapterDeck: React.FC<ChapterDeckProps> = ({
   }
 
   const pills: DeckPillMeta[] = useMemo(() => {
-    const list: DeckPillMeta[] = [{ index: 0, label: 'Words', kind: 'words' }]
+    const list: DeckPillMeta[] = [{ index: 0, label: 'Glossary', kind: 'words' }]
     chapter.concepts.forEach((concept, idx) => {
       list.push({
         index: idx + 1,
@@ -756,6 +761,8 @@ export const ChapterDeck: React.FC<ChapterDeckProps> = ({
                   chapter={chapter}
                   chapterDisplayNumber={trackChapterNumber}
                   totalCards={totalCards}
+                  glossaryIndex={glossaryIndex}
+                  onOpenFullGlossary={onOpenFullGlossary}
                   onGoNextCard={() => goToCard(1)}
                 />
               )

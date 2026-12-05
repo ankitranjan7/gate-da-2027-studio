@@ -6,15 +6,18 @@ import {
   loadAllModulesWithChapters,
 } from './data/modulesRegistry'
 import {
+  SUBJECT_TRACKS,
   getChapterRefById,
   getTrackById,
   getTrackForChapter,
   getRequiredModuleIdsForTrack,
   type SubjectTrackId,
 } from './data/subjectTracks'
+import { buildGlossaryIndex } from './utils/glossaryIndex'
 import type { ChapterData, PilotFeedbackItem, UserProgressState } from './types/curriculum'
 import { SubjectMap } from './components/SubjectMap'
 import { ChapterDeck } from './components/ChapterDeck'
+import { DeepDiveGlossaryView } from './components/DeepDiveGlossaryView'
 import { PlanDashboard } from './components/PlanDashboard'
 import { GlobalArsenalView, MistakeVaultView } from './components/GlobalArsenalAndVault'
 import { GateCalculator } from './components/GateCalculator'
@@ -35,6 +38,7 @@ import {
 import {
   Compass,
   BookOpen,
+  Library,
   Zap,
   Bookmark,
   Calculator,
@@ -59,7 +63,7 @@ const EMPTY_PROGRESS: UserProgressState = {
 const THEME_STORAGE_KEY = 'gate_da_2027_study_theme'
 
 export const App: React.FC = () => {
-  const [mainView, setMainView] = useState<'studio' | 'plan' | 'arsenal' | 'vault'>('studio')
+  const [mainView, setMainView] = useState<'studio' | 'glossary' | 'plan' | 'arsenal' | 'vault'>('studio')
   const [inChapterView, setInChapterView] = useState<boolean>(false)
   const [activeTrackId, setActiveTrackId] = useState<SubjectTrackId>('calc')
   const [activeChapterId, setActiveChapterId] = useState<string>(
@@ -795,6 +799,23 @@ export const App: React.FC = () => {
     [allModulesWithChapters]
   )
 
+  const glossaryIndex = useMemo(() => {
+    const ordered: Array<{
+      chapter: ChapterData
+      track: ReturnType<typeof getTrackById>
+      trackChapterNumber: number
+    }> = []
+    for (const track of SUBJECT_TRACKS) {
+      for (const ref of track.chapters) {
+        const ch = chaptersById[ref.chapterId]
+        if (ch) {
+          ordered.push({ chapter: ch, track, trackChapterNumber: ref.trackChapterNumber })
+        }
+      }
+    }
+    return buildGlossaryIndex(ordered)
+  }, [chaptersById])
+
   const activeChapter = chaptersById[activeChapterId]
   const activeChapterRef = getChapterRefById(activeChapterId)
   const activeChapterTrack = getTrackForChapter(activeChapterId)
@@ -833,11 +854,12 @@ export const App: React.FC = () => {
             </span>
           </button>
 
-          {/* 4 Clean Primary Nav Buttons */}
+          {/* 5 Clean Primary Nav Buttons */}
           <nav className="flex items-center gap-0.5 text-xs p-0.5 rounded-xl border s-surface">
             {(
               [
                 ['studio', BookOpen, 'Subjects', 'Study', false],
+                ['glossary', Library, 'Glossary', 'Glossary', true],
                 ['plan', Compass, '8-Week Plan', 'Plan', false],
                 ['arsenal', Zap, 'Direct Arsenal', 'Arsenal', true],
                 ['vault', Bookmark, 'Vault', 'Vault', true],
@@ -1045,9 +1067,14 @@ export const App: React.FC = () => {
               track={activeChapterTrack}
               trackChapterNumber={activeChapterRef.trackChapterNumber}
               chapterCache={chaptersById}
+              glossaryIndex={glossaryIndex}
               progress={progress}
               syncRevision={syncRevision}
               onBackToSubjects={goHomeToSubjects}
+              onOpenFullGlossary={() => {
+                setMainView('glossary')
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
               onSelectChapter={openChapter}
               onCardCursorChange={updateCardCursor}
               onToggleConcept={toggleConcept}
@@ -1062,6 +1089,10 @@ export const App: React.FC = () => {
               }}
             />
           )
+        )}
+
+        {mainView === 'glossary' && (
+          <DeepDiveGlossaryView glossaryIndex={glossaryIndex} />
         )}
 
         {mainView === 'plan' && (
