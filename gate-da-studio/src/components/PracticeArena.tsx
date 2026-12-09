@@ -5,6 +5,7 @@ import {
   Bookmark,
   CheckCircle2,
   XCircle,
+  Compass,
   Lightbulb,
   Zap,
   RotateCcw,
@@ -285,7 +286,7 @@ export const QuestionCard: React.FC<{
   }
 
   return (
-    <div className="rounded-2xl border s-surface p-5">
+    <div className="rounded-2xl border s-surface p-4 sm:p-5 min-w-0 overflow-x-clip">
       {/* Header Badges */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -457,7 +458,7 @@ export const QuestionCard: React.FC<{
       {/* Full Intuitive Solution Reveal */}
       {submitted && (
         <div
-          className={`mt-4 rounded-xl border p-4 space-y-3 ${
+          className={`mt-4 rounded-xl border p-4 space-y-4 min-w-0 overflow-x-clip ${
             submitted.correct ? 's-rail-ok' : 's-rail-bad'
           }`}
           style={{ borderColor: submitted.correct ? 'var(--ok-border)' : 'var(--bad-border)' }}
@@ -486,27 +487,68 @@ export const QuestionCard: React.FC<{
             </span>
           </div>
 
-          <div className="rounded-lg border s-inset p-3 text-xs flex items-start gap-2" style={{ borderColor: 'var(--formula-border)', color: 'var(--formula-text)' }}>
-            <Zap className="w-4 h-4 shrink-0 mt-0.5" />
-            <div>
-              <strong>Direct Exam Arsenal Weapon Used: </strong>
-              <MathText text={question.directShortcutUsed} />
-            </div>
-          </div>
-
-          <div className="space-y-2 text-sm s-text-primary">
+          <div className="rounded-xl border s-surface p-3.5 sm:p-4 space-y-3.5 min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wider s-text-muted">
               Intuitive Step-by-Step Walkthrough:
             </div>
-            {question.intuitiveSolution.map((step, sIdx) => (
+            <ol className="space-y-3.5 text-xs sm:text-sm s-text-primary leading-relaxed min-w-0">
+              {question.intuitiveSolution.map((step, sIdx) => (
+                <li key={sIdx} className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                  <span className="w-5 h-5 rounded-full border s-pill-ok font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {sIdx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 whitespace-pre-line break-words">
+                    <MathText
+                      text={step
+                        .replace(/^\s*\*\*Step\s+\d+[.):—–·-]?\*\*\s*[—–·:-]?\s*/i, '')
+                        .replace(/^\s*Step\s+\d+\s*[.):—–·-]\s*/i, '')
+                        .replace(/^\s*\d+[.):]\s+/, '')
+                        .replace(/^\s*\*\*Step\s+\d+\s*[.):—–·-]\s*/i, '**')}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {question.howToThink && question.howToThink.length > 0 && (
+            <div className="rounded-xl border s-border s-rail-accent p-3.5 sm:p-4 space-y-2.5 min-w-0">
               <div
-                key={sIdx}
-                className="pl-3 border-l-2 text-xs leading-relaxed s-text-secondary"
-                style={{ borderColor: 'var(--accent)' }}
+                className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+                style={{ color: 'var(--accent-text)' }}
               >
-                <MathText text={step} />
+                <Compass className="w-3.5 h-3.5 shrink-0" />
+                <span>How to Think About These Questions</span>
               </div>
-            ))}
+              <ul className="space-y-2 text-xs sm:text-sm s-text-primary leading-relaxed min-w-0">
+                {question.howToThink.map((item, hIdx) => (
+                  <li key={hIdx} className="flex items-start gap-2.5 min-w-0">
+                    <span
+                      className="font-mono text-xs font-bold mt-0.5 shrink-0"
+                      style={{ color: 'var(--accent-text)' }}
+                    >
+                      {hIdx + 1}.
+                    </span>
+                    <div className="min-w-0 flex-1 whitespace-pre-line break-words">
+                      <MathText text={item} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="rounded-xl border s-border s-rail-formula p-3.5 text-xs sm:text-sm s-text-primary leading-relaxed flex items-start gap-2 min-w-0">
+            <Zap
+              className="w-4 h-4 shrink-0 mt-0.5"
+              style={{ color: 'var(--formula-text)' }}
+            />
+            <div className="min-w-0 flex-1 break-words">
+              <strong style={{ color: 'var(--formula-text)' }}>
+                Direct Exam Arsenal Weapon Used:{' '}
+              </strong>
+              <MathText text={question.directShortcutUsed} />
+            </div>
           </div>
         </div>
       )}
